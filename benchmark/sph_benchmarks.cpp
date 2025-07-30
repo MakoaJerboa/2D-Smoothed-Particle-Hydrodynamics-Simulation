@@ -71,7 +71,7 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; ++i)
     {
         std::string arg = argv[i];
-        if (arg == "--numthreads" || arg == "-n" && (i + 1 < argc))
+        if ((arg == "--numthreads" || arg == "-n") && (i + 1 < argc))
         {
             numThreads.clear();
             parseThreads(numThreads, argv[i + 1]);
