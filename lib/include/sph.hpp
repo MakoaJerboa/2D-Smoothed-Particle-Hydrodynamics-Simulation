@@ -8,6 +8,9 @@
 
 namespace sph {
 
+// Forward declaration
+class Particles;  
+
 // For now floats wil be used to reduce computational cost however assigning them this way will make switching to doubles easier if needed.
 using real  = float;
 
@@ -16,8 +19,66 @@ using index = std::size_t;
 
 /// 2D vector for 2D fields such as acceleration and density gradients.
 struct Vec2 {
-  real x{0.f}, y{0.f};
+  real x{0.0f}, y{0.0f};
 };
+
+/// Cell grid for 2D simulations.
+struct CellGrid {
+  real xmin, xmax, ymin, ymax, h;
+  std::size_t nx, ny, nc;
+
+  // Constructor
+  CellGrid(real xmin_, real xmax_, real ymin_, real ymax_, real h_);
+
+  // Store cell indices
+  std::size_t index(std::size_t cx, std::size_t cy) const;
+  std::size_t cellIndexOfXY(real x, real y) const;
+};
+
+/// External acceleration function
+using ExternalAccelFn = std::function<Vec2(real t)>;
+
+/// Compute CFL time step
+real compute_cfl_dt(const Particles& P, const ::SPHConstants& C);
+
+/// Run simulation using 2nd order Runge Kutta
+void run_simulation_RK2(Particles& P,
+                        const CellGrid& G,
+                        const ::SPHConstants& C,
+                        real t_end,
+                        real output_interval,
+                        const std::string& output_dir,
+                        ExternalAccelFn extra_accel = nullptr,
+                        bool write_ascii = false);
+
+/// Reflect a particle's position and velocity across a boundary
+void reflect_axis(real& p, real& v, real min, real max, real dbc_abs);
+
+/// Apply bounce back boundary conditions
+void apply_bounce_back(Particles& P,
+                      real xmin, real xmax,
+                      real ymin, real ymax,
+                      const ::SPHConstants& C);
+
+// Compute SPH interactions for all particles.
+void compute_interactions(Particles& P,
+                        const CellGrid& G,
+                        const std::vector<std::size_t>& Lc,
+                        const ::SPHConstants& C,
+                        real t,
+                        ExternalAccelFn extra_accel = nullptr);
+
+// Return mapping of cell rearrangement and Lc
+struct CellOrdering {
+  std::vector<std::size_t> Lc;
+  std::vector<index>       new_to_old;
+};
+
+// Calculate Lc and generate new_to_old mapping.
+CellOrdering create_cell_ordering(const Particles& P, const CellGrid& G);
+
+// Reorder particles by cell and return Lc.
+std::vector<std::size_t> sort_particles_by_cell(Particles& P, const CellGrid& G);
 
 /// Store particle data (positions, velocities, density, etc.).
 class Particles {
