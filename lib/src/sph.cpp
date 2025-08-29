@@ -87,10 +87,10 @@ real compute_cfl_dt(const Particles& P, const ::SPHConstants& C) {
     vmax = std::max(vmax, vmag);
     amax = std::max(amax, amag);
   }
-  const real eps  = 1e-6f; // §0.5.1 to avoid division by zero
+  const real eps  = 1e-6f; // Add a small value to avoid division by zero
   const real dt_v = C.h / (C.c0 + vmax);
   const real dt_a = C.h / (amax + eps);
-  return ::SPHConstants::cfl * std::min(dt_v, dt_a); // §0.5.1
+  return ::SPHConstants::cfl * std::min(dt_v, dt_a);
 }
 
 // Helper function for mapping particle data
@@ -220,7 +220,7 @@ void run_simulation_RK2(Particles& P,
 
     // Output at output interval
     if (do_interval) {
-      while (t + 1e-12f >= next_out_time) {
+      while (t + 1e-6f >= next_out_time) { // Tolerance was changed to ensure correct number of outputs
         write_state(frame++);
         next_out_time += output_interval;
       }

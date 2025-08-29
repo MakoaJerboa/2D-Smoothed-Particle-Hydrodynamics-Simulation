@@ -33,3 +33,8 @@ The next step is to calculate pressure for each particle which gives O(Np) as be
 So all of those steps can be considered as just O(Np) in complexity.
 
 Adding all the steps in total gives O((Np+Nc)+Np^2/Nc+Np) which simplifies to just O(Np^2/Nc+Np+Nc)
+
+### Section 3.3
+To run the dam break simulation I used `./build/bin/SerialSPH -c 1 -t 0.1`
+
+To run the sloshing simulation I used `./build/bin/SerialSPH -c 2 -t 0.1`
