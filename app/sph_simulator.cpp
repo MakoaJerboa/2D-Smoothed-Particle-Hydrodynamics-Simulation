@@ -23,7 +23,7 @@ static void print_help(const char* exe) {
     << "  -c, --case <#>              Case to simulate: 1=Dam Break 2=Sloshing\n"
     << "  -t, --time <t>              Simulation time (seconds)\n"
     << "  -i, --interval <dt_out>     Output interval (seconds). Defaults to 0 (only initial and final are shown)\n"
-    << "  -a, --alpha-visc <alpha_visc>  Artificial viscosity coefficient. Defaults to 0.01\n"
+    << "  -a, --artificial-visc <artificial_visc>  Artificial viscosity coefficient. Defaults to 0.01\n"
     << "  -d, --dx <dx>               Initial particle spacing. Defaults to 0.01\n"
     << "  -o, --out <dir>             Output directory. Defaults to case subfolder\n"
     << "  --ascii                     Write ASCII instead of VTK. Defaults to VTK\n"
@@ -58,7 +58,7 @@ int main(int argc, char** argv) try {
   bool  write_ascii      = false;   // default to VTK output
   real  t_end            = -0.0f;   // t is required so if 0 simulation won't run
   real  output_interval  = 0.0f;    // default: only initial & final
-  float alpha_visc       = 0.01f;   // default artificial viscosity
+  float artificial_visc  = 0.01f;   // default artificial viscosity coefficient
   float dx               = 0.01f;   // default particle spacing
   std::string outdir;               // default depends on case
 
@@ -82,9 +82,9 @@ int main(int argc, char** argv) try {
     } else if (arg == "-i" || arg == "--interval") {
       output_interval = read_next_float(i, argc, argv, arg.c_str());
       if (output_interval < 0.0f) throw std::invalid_argument("Output interval must be >= 0.");
-    } else if (arg == "-a" || arg == "--alpha-visc") {
-      alpha_visc = read_next_float(i, argc, argv, arg.c_str());
-      if (alpha_visc < 0.0f) throw std::invalid_argument("Alpha viscosity must be >= 0.");
+    } else if (arg == "-a" || arg == "--artificial-visc") {
+      artificial_visc = read_next_float(i, argc, argv, arg.c_str());
+      if (artificial_visc < 0.0f) throw std::invalid_argument("Artificial viscosity coefficient must be >= 0.");
     } else if (arg == "-d" || arg == "--dx") {
       dx = read_next_float(i, argc, argv, arg.c_str());
       if (dx <= 0.0f) throw std::invalid_argument("dx must be positive.");
@@ -130,7 +130,7 @@ int main(int argc, char** argv) try {
   const float fluid_height = static_cast<float>(init_ymax - init_ymin);
 
   // Calculate and set constants (h, c0, P0, etc.) using dx and the fluid height.
-  ::SPHConstants C(dx, fluid_height, alpha_visc);
+  ::SPHConstants C(dx, fluid_height, artificial_visc);
 
   // Initialise particles on a uniform grid in the initial fluid rectangle
   Particles P;
@@ -153,7 +153,7 @@ int main(int argc, char** argv) try {
   }
 
   // Run the simulation
-  sph::run_simulation_RK2(P, G, C, /*t_end=*/t_end,
+  sph::run_simulation(P, G, C, /*t_end=*/t_end,
                           /*output_interval=*/output_interval,
                           /*output_dir=*/outdir,
                           /*extra_accel=*/aext,

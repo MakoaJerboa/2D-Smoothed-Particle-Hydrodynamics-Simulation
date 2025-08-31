@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <omp.h>
 
 using namespace sph;
 
@@ -59,6 +60,7 @@ void apply_bounce_back(Particles& P,
 
   // Iterate through particles and apply bounce back
   const index N = P.size();
+  #pragma omp parallel for default(none) shared(P,N,xmin,xmax,ymin,ymax,dbc) schedule(runtime)
   for (index i = 0; i < N; ++i) {
     reflect_axis(P.x(i),  P.vx(i), xmin, xmax, dbc);
     reflect_axis(P.y(i),  P.vy(i), ymin, ymax, dbc);
@@ -78,9 +80,10 @@ static std::string sanitise_path(std::string dir) {
  * @param C SPH constants.
  * @return CFL
  */
-real compute_cfl_dt(const Particles& P, const ::SPHConstants& C) {
+real calculate_cfl_dt(const Particles& P, const ::SPHConstants& C) {
   const index N = P.size();
   real vmax = 0.0f, amax = 0.0f;
+  #pragma omp parallel for default(none) shared(P,N) reduction(max:vmax) reduction(max:amax) schedule(runtime)
   for (index i = 0; i < N; ++i) {
     const real vmag = std::sqrt(P.vx(i) * P.vx(i) + P.vy(i) * P.vy(i));
     const real amag = std::sqrt(P.ax(i) * P.ax(i) + P.ay(i) * P.ay(i));
@@ -114,7 +117,7 @@ static void apply_mapping(std::vector<T>& v, const std::vector<index>& new_to_ol
  * @param extra_accel External acceleration function (not gravity).
  * @param write_ascii Whether to write output in ASCII format.
  */
-void run_simulation_RK2(Particles& P,
+void run_simulation(Particles& P,
                         const CellGrid& G,
                         const ::SPHConstants& C,
                         real t_end,
@@ -146,7 +149,7 @@ void run_simulation_RK2(Particles& P,
     compute_interactions(P, G, ord0.Lc, C, t, extra_accel);
 
     // Calculate CFL
-    real dt = compute_cfl_dt(P, C);
+    real dt = calculate_cfl_dt(P, C);
     if (t + dt > t_end) dt = t_end - t; // Must be within simulation time
 
     
@@ -154,6 +157,7 @@ void run_simulation_RK2(Particles& P,
 
     // Record original state
     std::vector<real> x0(N), y0(N), vx0(N), vy0(N), rho0(N);
+    #pragma omp parallel for default(none) shared(N,P,x0,y0,vx0,vy0,rho0) schedule(runtime)
     for (index i = 0; i < N; ++i) {
       x0[i]  = P.x(i);   y0[i]  = P.y(i);
       vx0[i] = P.vx(i);  vy0[i] = P.vy(i);
@@ -161,6 +165,7 @@ void run_simulation_RK2(Particles& P,
     }
 
     // Calculate midpoint
+    #pragma omp parallel for default(none) shared(N,P,x0,y0,vx0,vy0,rho0,dt) schedule(runtime)
     for (index i = 0; i < N; ++i) {
       const real half = 0.5f * dt;
       const real vx_m = vx0[i] + half * P.ax(i);
@@ -191,7 +196,8 @@ void run_simulation_RK2(Particles& P,
     // Compute interactions at the midpoint
     compute_interactions(P, G, midOrder.Lc, C, t + 0.5f * dt, extra_accel);
 
-    // Advance to tn+1 step
+    // Advance to next step
+    #pragma omp parallel for default(none) shared(N,P,x0,y0,vx0,vy0,rho0,dt) schedule(runtime)
     for (index i = 0; i < N; ++i) {
       // Calculate new values
       const real x_new  = x0[i]  + dt * P.vx(i);
@@ -211,6 +217,7 @@ void run_simulation_RK2(Particles& P,
     // Clamp density
     const real rho_min = 0.7f * ::SPHConstants::rho_0;
     const real rho_max = 1.3f * ::SPHConstants::rho_0;
+    #pragma omp parallel for default(none) shared(N,P,rho_min,rho_max) schedule(runtime)
     for (index i = 0; i < N; ++i) {
       P.rho(i) = std::clamp(P.rho(i), rho_min, rho_max);
     }
@@ -441,6 +448,7 @@ void compute_interactions(Particles& P,
 
   // Calculate pressures
   std::vector<real> pressure(N, 0.0f);
+  #pragma omp parallel for default(none) shared(pressure,P,N,C) schedule(runtime)
   for (index i = 0; i < N; ++i) {
     pressure[i] = sph_physics::equationOfState(
         P.rho(i), C.P0, ::SPHConstants::rho_0, ::SPHConstants::gamma);
@@ -459,6 +467,7 @@ void compute_interactions(Particles& P,
   const real rc2 = rc * rc;
 
   // Initialise outputs to external acceleration
+  #pragma omp parallel for default(none) shared(P,N,aext_now) schedule(runtime)
   for (index i = 0; i < N; ++i) {
     P.ax(i) = aext_now.x;
     P.ay(i) = aext_now.y;
@@ -466,6 +475,7 @@ void compute_interactions(Particles& P,
   }
 
   // Iterate through particles
+  #pragma omp parallel for default(none) shared(P,G,Lc,C,N,pressure,rc2) schedule(runtime)
   for (index i = 0; i < N; ++i) {
     const real xi = P.x(i), yi = P.y(i);
     const real vxi = P.vx(i), vyi = P.vy(i);
@@ -526,7 +536,7 @@ void compute_interactions(Particles& P,
           real axv = 0.0f, ayv = 0.0f;
           sph_physics::calculateArtificialViscosity(
               dvx, dvy, dx, dy, rhoi, P.rho(j), r2,
-              dwx, dwy, C.mass, C.h, C.c0, C.alpha_visc,
+              dwx, dwy, C.mass, C.h, C.c0, C.artificial_visc,
               axv, ayv);
 
           // Update accelerations

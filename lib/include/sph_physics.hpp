@@ -17,13 +17,13 @@ struct SPHConstants
   float P0;         // Reference pressure
   float alpha_dw;   // Kernel gradient normalization constant
   float mass;       // Particle mass
-  float alpha_visc; // Artificial viscosity coefficient
+  float artificial_visc; // Artificial viscosity coefficient
   float damping;    // Wall bounce-back damping
-  SPHConstants(float dp, float fluid_height, float alpha_visc_ = 0.1f,
+  SPHConstants(float dp, float fluid_height, float artificial_visc_ = 0.1f,
                float damping_ = -0.95)
       : h(1.5f * dp), c0(20.0f * std::sqrt(2.0f * std::abs(g) * fluid_height)),
         P0(rho_0 * c0 * c0 / gamma), alpha_dw(7.0f / (4.0f * pi * h * h * h)),
-        mass(rho_0 * dp * dp), alpha_visc(alpha_visc_), damping(damping_) {}
+        mass(rho_0 * dp * dp), artificial_visc(artificial_visc_), damping(damping_) {}
 };
 
 namespace sph_physics
@@ -49,7 +49,7 @@ namespace sph_physics
   void calculateArtificialViscosity(float dvx_ij, float dvy_ij, float dx,
                                     float dy, float rho_i, float rho_j, float r2,
                                     float dwx_ij, float dwy_ij, float mass,
-                                    float h, float c0, float alpha_visc,
+                                    float h, float c0, float artificial_visc,
                                     float &ax_ij, float &ay_ij);
 
 } // namespace sph_physics

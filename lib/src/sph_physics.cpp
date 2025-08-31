@@ -36,7 +36,7 @@ namespace sph_physics
   void calculateArtificialViscosity(float dvx_ij, float dvy_ij, float dx, float dy,
                                     float rho_i, float rho_j, float r2,
                                     float dwx_ij, float dwy_ij, float mass,
-                                    float h, float c0, float alpha_visc,
+                                    float h, float c0, float artificial_visc,
                                     float &ax_ij, float &ay_ij)
   {
     float dvdotr = dvx_ij * dx + dvy_ij * dy;
@@ -50,7 +50,7 @@ namespace sph_physics
 
     float mu_ij = dvdotr / (r2 + 0.01f * h * h);
     float rho_bar = 0.5f * (rho_i + rho_j);
-    float pi_ij = mass * (-alpha_visc * h * c0 * mu_ij / rho_bar);
+    float pi_ij = mass * (-artificial_visc * h * c0 * mu_ij / rho_bar);
 
     ax_ij = -pi_ij * dwx_ij;
     ay_ij = -pi_ij * dwy_ij;

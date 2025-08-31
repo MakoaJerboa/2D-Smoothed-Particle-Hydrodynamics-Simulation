@@ -132,7 +132,7 @@ TEST_CASE("Particles should bounce from boundaries and be dampened",
   // Set parameters
   const real xmin = 0.0f, xmax = 1.0f, ymin = 0.0f, ymax = 1.2f;
   ::SPHConstants C(/*dp*/0.1f, /*fluid_height*/ (ymax - ymin),
-                   /*alpha_visc*/0.01f, /*damping*/0.9f);
+                   /*artificial_visc*/0.01f, /*damping*/0.9f);
 
   // Create 5 particles
   Particles P(5, /*with_ids*/false);

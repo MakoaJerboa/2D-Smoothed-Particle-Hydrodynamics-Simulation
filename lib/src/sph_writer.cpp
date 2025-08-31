@@ -5,12 +5,12 @@
 namespace sph {
 
     /**
-     *@brief Write a VTK snapshot using the provided header
-    *@param P The particles to write
-    *@param C The SPH constants to use
-    *@param output_dir The directory to write the output files to
-    *@param step The current simulation step
-    */
+     * @brief Write a VTK snapshot using the provided header
+     * @param P The particles to write
+     * @param C The SPH constants to use
+     * @param output_dir The directory to write the output files to
+     * @param step The current simulation step
+     */
     void write_state_vtk(const Particles& P,
                         const ::SPHConstants& C,
                         const std::string& output_dir,

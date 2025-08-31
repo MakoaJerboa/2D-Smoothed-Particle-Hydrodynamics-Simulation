@@ -38,11 +38,11 @@ struct CellGrid {
 /// External acceleration function
 using ExternalAccelFn = std::function<Vec2(real t)>;
 
-/// Compute CFL time step
-real compute_cfl_dt(const Particles& P, const ::SPHConstants& C);
+/// Calculate CFL time step
+real calculate_cfl_dt(const Particles& P, const ::SPHConstants& C);
 
 /// Run simulation using 2nd order Runge Kutta
-void run_simulation_RK2(Particles& P,
+void run_simulation(Particles& P,
                         const CellGrid& G,
                         const ::SPHConstants& C,
                         real t_end,
