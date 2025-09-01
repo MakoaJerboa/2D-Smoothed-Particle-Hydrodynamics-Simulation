@@ -593,3 +593,7 @@ For sloshing interactions, the biggest speedup is for computing the interactions
 Using weak scaling the goal is to keep the time as constant as possible with increased thread counts. For the interactions function, the CFL and bounce back functions have poor performance. The overhead of running them multithreaded is not worth it. Computing the interactions using static scaling for the dam break case goes from around 3 ms at 1 thread to around 6 ms at 8 threads making it roughly 50% efficient. However running it with 2 threads with static scheduling yields much better performance making it the optimum choice for this case.
 
 Static and guided scheduling seem to be the best choices for this program. However overall guided scheduling with strong scaling seems to be the best choice since it provides the biggest speedup to the slowest part of the program.
+
+### Section 5
+For the ensemble simulation I ran `mpirun -np 6 ./build/bin/EnsemberSPH -A "0.04,0.05,0.06" -f "0.65,0.75,0.85" -p 0.5 -i 0.01 -d 0.05`
+To plot the velocity histories I used `python .\plot_timehist.py .\velocity_history.csv` (I just moved both files into the same folder for the plot and then moved the image into the correct directory manually)

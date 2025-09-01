@@ -19,14 +19,14 @@ using sph::ExternalAccelFn;
 static void print_help(const char* exe) {
   std::cout
     << "Usage: " << exe << " [options]\n\n"
-    << "  -h, --help                  Show help message and exit\n"
-    << "  -c, --case <#>              Case to simulate: 1=Dam Break 2=Sloshing\n"
-    << "  -t, --time <t>              Simulation time (seconds)\n"
-    << "  -i, --interval <dt_out>     Output interval (seconds). Defaults to 0 (only initial and final are shown)\n"
+    << "  -h, --help                               Show help message and exit\n"
+    << "  -c, --case <#>                           Case to simulate: 1=Dam Break 2=Sloshing\n"
+    << "  -t, --time <t>                           Simulation time (seconds)\n"
+    << "  -i, --interval <dt_out>                  Output interval (seconds). Defaults to 0 (only initial and final are shown)\n"
     << "  -a, --artificial-visc <artificial_visc>  Artificial viscosity coefficient. Defaults to 0.01\n"
-    << "  -d, --dx <dx>               Initial particle spacing. Defaults to 0.01\n"
-    << "  -o, --out <dir>             Output directory. Defaults to case subfolder\n"
-    << "  --ascii                     Write ASCII instead of VTK. Defaults to VTK\n"
+    << "  -d, --dx <dx>                            Initial particle spacing. Defaults to 0.01\n"
+    << "  -o, --out <dir>                          Output directory. Defaults to case subfolder\n"
+    << "  --ascii                                  Write ASCII instead of VTK. Defaults to VTK\n"
     << "\n"
     << "  Sloshing options\n"
     << "  -A, --amp <A>             Sloshing amplitude A. Defaults to 0.05\n"
@@ -54,10 +54,10 @@ static std::string read_next_string(int& i, int argc, char** argv, const char* f
 
 int main(int argc, char** argv) try {
   // Default simulation values
-  int   whichCase        = 1;       // 1=Dam Break, 2=Sloshing
+  int   whichCase        = 1;       // 1 for Dam Break, 2 for Sloshing
   bool  write_ascii      = false;   // default to VTK output
   real  t_end            = -0.0f;   // t is required so if 0 simulation won't run
-  real  output_interval  = 0.0f;    // default: only initial & final
+  real  output_interval  = 0.0f;    // default to only initial & final
   float artificial_visc  = 0.01f;   // default artificial viscosity coefficient
   float dx               = 0.01f;   // default particle spacing
   std::string outdir;               // default depends on case
